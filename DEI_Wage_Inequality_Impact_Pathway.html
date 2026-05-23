@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEI Impact Pathway — Gender Wage Inequality SROI Model</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:       #0e1b2a;
+  --ink-mid:   #3a4f63;
+  --ink-faint: #7a8fa3;
+  --rule:      #d0dae4;
+  --page:      #f5f7f9;
+  --white:     #ffffff;
+
+  /* Accent per column */
+  --col-driver:  #1a3a5c;
+  --col-output:  #1565c0;
+  --col-outcome: #00796b;
+  --col-impact:  #2e7d32;
+  --col-method:  #6a1b9a;
+
+  /* Driver accent colours */
+  --d1: #1a3a5c;
+  --d2: #c84b00;
+  --d3: #00796b;
+  --d4: #7b1fa2;
+  --d5: #b71c1c;
+
+  --gold:   #f59e0b;
+  --yellow: #fef3c7;
+  --red-lt: #fef2f2;
+  --grey-lt:#f8fafc;
+
+  --radius: 6px;
+  --shadow: 0 1px 4px rgba(14,27,42,.08), 0 3px 12px rgba(14,27,42,.05);
+  --shadow-hover: 0 4px 20px rgba(14,27,42,.14);
+
+  --col-w: 205px;
+  --arr-w: 48px;
+}
+
+/* ── PAGE ─────────────────────────────────────────────────── */
+body {
+  font-family: 'Times New Roman', Times, serif;
+  background: var(--page);
+  color: var(--ink);
+  padding: 32px 28px 48px;
+  min-width: 1180px;
+}
+
+/* ── MASTHEAD ─────────────────────────────────────────────── */
+.masthead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 8px;
+}
+.masthead-title {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+.masthead-sub {
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 5px;
+  letter-spacing: 0.2px;
+}
+.masthead-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.meta-chip {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 9.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.mc-blue   { background: #dbeafe; color: #1e40af; }
+.mc-green  { background: #dcfce7; color: #166534; }
+.mc-amber  { background: #fef3c7; color: #92400e; }
+.mc-purple { background: #ede9fe; color: #5b21b6; }
+
+/* ── KPI STRIP ────────────────────────────────────────────── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 16px 0 24px;
+}
+.kpi {
+  background: var(--white);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.kpi-v {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink);
+}
+.kpi-v.accent { color: var(--col-impact); }
+.kpi-v.warn   { color: var(--d2); }
+.kpi-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--ink-faint);
+  line-height: 1.4;
+}
+
+/* ── COLUMN HEADERS ───────────────────────────────────────── */
+.col-heads {
+  display: grid;
+  grid-template-columns: var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w);
+  margin-bottom: 4px;
+  padding: 0 1px;
+}
+.ch {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 7px 10px 6px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--white);
+}
+.ch-empty { background: transparent; }
+.ch-1 { background: var(--col-driver); }
+.ch-2 { background: var(--col-output); }
+.ch-3 { background: var(--col-outcome); }
+.ch-4 { background: var(--col-impact); }
+.ch-5 { background: var(--col-method); }
+.ch span { font-weight: 300; font-size: 8.5px; letter-spacing: 0.3px; opacity:.8; display:block; margin-top:1px; }
+
+/* ── PATHWAY GRID ─────────────────────────────────────────── */
+.pathway {
+  display: grid;
+  grid-template-columns: var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w) var(--arr-w) var(--col-w);
+  align-items: stretch;
+  padding: 0 1px;
+}
+
+/* ── CARDS ────────────────────────────────────────────────── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 11px 13px 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  transition: box-shadow .18s ease, transform .18s ease;
+  position: relative;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
+  z-index: 2;
+}
+
+/* Left accent stripe */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 6px; bottom: 6px;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+.stripe-d1::before { background: var(--d1); }
+.stripe-d2::before { background: var(--d2); }
+.stripe-d3::before { background: var(--d3); }
+.stripe-d4::before { background: var(--d4); }
+.stripe-d5::before { background: var(--d5); }
+.stripe-out::before { background: var(--col-output); }
+.stripe-ouc::before { background: var(--col-outcome); }
+.stripe-imp::before { background: var(--col-impact); }
+.stripe-mth::before { background: var(--col-method); }
+.stripe-dia::before { background: #0284c7; }
+
+.card-head {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--ink);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.3;
+}
+.card-body {
+  color: var(--ink-mid);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.card-cite {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 9px;
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+.cite-icon { color: var(--col-output); margin-right: 3px; font-style: normal; }
+
+/* Badges */
+.dbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 9px;
+  font-weight: 500;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 3px;
+  color: var(--white);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.b-d1 { background: var(--d1); }
+.b-d2 { background: var(--d2); }
+.b-d3 { background: var(--d3); }
+.b-d4 { background: var(--d4); }
+.b-d5 { background: var(--d5); }
+
+/* Status tags */
+.tag {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-top: 6px;
+  font-family: 'Times New Roman', Times, serif;
+  letter-spacing: 0.2px;
+}
+.tag-mon   { background: #dcfce7; color: #166534; }
+.tag-int   { background: #f3f4f6; color: #6b7280; }
+.tag-exc   { background: #fee2e2; color: #991b1b; }
+.tag-dia   { background: #e0f2fe; color: #075985; }
+.tag-pp    { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.tag-turn  { background: #fef3c7; color: #78350f; }
+
+/* Formula block */
+.formula {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 7px 9px;
+  margin-top: 8px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 9px;
+  color: #334155;
+  line-height: 1.7;
+}
+.formula .f-label {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 600;
+}
+.hl-green { color: var(--col-impact); font-weight: 600; }
+.hl-purple { color: var(--col-method); font-weight: 600; }
+
+/* ── ARROW COLUMNS ────────────────────────────────────────── */
+.arr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+  gap: 0;
+}
+.arr-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8px;
+  width: 100%;
+}
+.arr-cite {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 8px;
+  color: var(--ink-faint);
+  text-align: center;
+  line-height: 1.4;
+  padding: 3px 4px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  max-width: 44px;
+  margin-bottom: 2px;
+}
+.arr-line {
+  width: 1.5px;
+  background: linear-gradient(to bottom, var(--rule), #b0bec5);
+  flex: 1;
+  min-height: 10px;
+}
+.arr-head {
+  width: 0; height: 0;
+  border-left: 5.5px solid transparent;
+  border-right: 5.5px solid transparent;
+  border-top: 7px solid #90a4b4;
+}
+
+/* ── ROW SEPARATOR ────────────────────────────────────────── */
+.row-sep {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--rule);
+  margin: 4px 0 10px;
+}
+
+/* ── DIAGNOSTIC ROW ───────────────────────────────────────── */
+.diag-card {
+  background: #f0f9ff;
+  border: 1px dashed #7ec8e3;
+}
+
+/* ── LEGEND ───────────────────────────────────────────────── */
+.legend-wrap {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.legend-section { display: flex; flex-direction: column; gap: 5px; }
+.legend-title { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink-faint); margin-bottom: 2px; }
+.legend-item { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--ink-mid); }
+.legend-stripe { width: 3px; height: 16px; border-radius: 2px; flex-shrink: 0; }
+.legend-swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1); flex-shrink: 0; }
+
+/* ── FOOTNOTE ─────────────────────────────────────────────── */
+.footnote {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--col-driver);
+  border-radius: var(--radius);
+  font-size: 9.5px;
+  color: var(--ink-mid);
+  line-height: 1.7;
+}
+.footnote strong { color: var(--ink); font-weight: 600; }
+
+/* ── ANIMATIONS ───────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.masthead   { animation: fadeUp .4s ease both; }
+.kpi-strip  { animation: fadeUp .4s .08s ease both; }
+.col-heads  { animation: fadeUp .4s .12s ease both; }
+.pathway    { animation: fadeUp .4s .18s ease both; }
+.legend-wrap{ animation: fadeUp .4s .22s ease both; }
+.footnote   { animation: fadeUp .4s .26s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ── MASTHEAD ──────────────────────────────────────────────────────────── -->
+<div class="masthead">
+  <div>
+    <div class="masthead-title">Impact Pathway — Gender Wage Inequality SROI Model</div>
+    <div class="masthead-sub">Group 4 &nbsp;·&nbsp; LSE PG Statistics Practitioners' Challenge 2026 &nbsp;·&nbsp; Impact Advantage &nbsp;·&nbsp; Evidence citations on every causal arrow &nbsp;·&nbsp; ★ = monetised in SROI</div>
+  </div>
+  <div class="masthead-meta">
+    <span class="meta-chip mc-green">SROI 4.81x (default)</span>
+    <span class="meta-chip mc-blue">Range 2.09x – 7.59x</span>
+    <span class="meta-chip mc-amber">8pp GPG reduction cap</span>
+    <span class="meta-chip mc-purple">5 Drivers · 2 Social Capital pathways</span>
+  </div>
+</div>
+
+<!-- ── KPI STRIP ─────────────────────────────────────────────────────────── -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-v accent">4.81x</div>
+    <div class="kpi-lbl">SROI ratio<br>£ per £1 invested</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v">£709k</div>
+    <div class="kpi-lbl">Human Capital (WELLBY)<br>Net 3yr PV</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v warn">£15.9k</div>
+    <div class="kpi-lbl">Social Capital<br>D2 + D4 turnover</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v">8.0pp</div>
+    <div class="kpi-lbl">GPG reduction<br>capped from 9.0pp</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v">£997k</div>
+    <div class="kpi-lbl">Structural wage deficit<br>vs ASHE male median</div>
+  </div>
+</div>
+
+<!-- ── COLUMN HEADERS ────────────────────────────────────────────────────── -->
+<div class="col-heads">
+  <div class="ch ch-1">Drivers<span>Company initiatives</span></div>
+  <div class="ch ch-empty"></div>
+  <div class="ch ch-2">Outputs<span>What is produced</span></div>
+  <div class="ch ch-empty"></div>
+  <div class="ch ch-3">Outcomes<span>Change experienced</span></div>
+  <div class="ch ch-empty"></div>
+  <div class="ch ch-4">Impacts<span>Monetised social value</span></div>
+  <div class="ch ch-empty"></div>
+  <div class="ch ch-5">Valuation<span>Framework &amp; formula</span></div>
+</div>
+
+<!-- ── PATHWAY ───────────────────────────────────────────────────────────── -->
+<div class="pathway">
+
+  <!-- ════════════════════ D1 ════════════════════ -->
+  <div>
+    <div class="card stripe-d1">
+      <div class="card-head"><span class="dbadge b-d1">D1</span>Pay Audits &amp; ASHE Benchmarking</div>
+      <div class="card-body">Annual equal pay audit by SOC group &amp; sex. Corrective pay action follows. ASHE benchmarking dashboard compares firm medians to national male medians — identifies structural under-positioning.</div>
+      <div><span class="tag tag-pp">★ 2.5pp GPG reduction</span></div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Baker et al. (2023); Cullen &amp; Perez-Truglia (2023)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Baker<br>(2023)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-out">
+      <div class="card-head" style="color:var(--col-output)">GPG Reports Published</div>
+      <div class="card-body">Within-grade pay differentials by sex identified. Corrective pay action commenced. Structural under-positioning quantified vs ASHE national male median per SOC group.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Baker et al. (2023); Card et al. (2016)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Baker<br>Card<br>(2016)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-ouc">
+      <div class="card-head" style="color:var(--col-outcome)">Collective Voice</div>
+      <div class="card-body">Stronger employee bargaining; power asymmetries reduced. Perceived pay fairness improves — employees can verify equitable treatment for the first time.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Clark &amp; Oswald (1996); Blau &amp; Kahn (2017)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Clark<br>(1996)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-imp">
+      <div class="card-head" style="color:var(--col-impact)">★ Human Capital — WELLBY</div>
+      <div class="card-body">Reduced comparison anxiety (ONS Personal Wellbeing anxiety dimension, 0–10 scale). Pay fairness perception improves → WELLBY uplift.</div>
+      <div><span class="tag tag-mon">★ Monetised</span></div>
+    </div>
+    <div class="card stripe-imp" style="margin-top:0">
+      <div class="card-head" style="color:var(--col-impact); font-size:10.5px">★ Social Capital — Stability</div>
+      <div class="card-body">Reduced voluntary turnover. Avoided replacement costs attributed to employee (income security).</div>
+      <div><span class="tag tag-mon">★ Monetised</span></div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-line" style="height:8px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-mth">
+      <div class="card-head" style="color:var(--col-method)">WELLBY Framework</div>
+      <div class="formula">
+        <div class="f-label">Formula</div>
+        <span class="hl-green">2.5pp</span> × 204 affected × <span class="hl-purple">0.015</span> WELLBY/pp<br>
+        × £15,900 × <span class="hl-purple">2.802</span> PV factor × 65% adj
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>DHSC Green Book (2021)</div>
+    </div>
+    <div class="card stripe-mth" style="margin-top:0">
+      <div class="card-head" style="color:var(--col-method); font-size:10.5px">Replacement Cost Proxy</div>
+      <div class="formula">
+        <div class="f-label">Formula</div>
+        Female_N × 18% turnover × Δpp<br>× 33% avg salary × 65% adj
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>CIPD (2023); ONS LFS (2024)</div>
+    </div>
+  </div>
+
+  <div class="row-sep"></div>
+
+  <!-- ════════════════════ D2 ════════════════════ -->
+  <div>
+    <div class="card stripe-d2">
+      <div class="card-head"><span class="dbadge b-d2">D2</span>Pay Transparency Initiative</div>
+      <div class="card-body">Salary band publication for every role. Transparent pay progression criteria. Manager pay conversation training. Removes negotiation information asymmetry.</div>
+      <div>
+        <span class="tag tag-pp">★ 1.5pp GPG reduction</span>
+        <span class="tag tag-turn" style="margin-left:4px">★ Turnover pathway</span>
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Baker et al. (2023); Cullen &amp; Perez-Truglia (2018)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Baker<br>(2023)<br>C&amp;PT<br>(2018)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-out">
+      <div class="card-head" style="color:var(--col-output)">Salary Bands Published</div>
+      <div class="card-body">Pay ranges visible to all employees internally. GPG report published (mandatory for 250+ employees). Pay progression criteria made transparent and accessible.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Cullen &amp; Perez-Truglia (2023)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">C&amp;PT<br>(2023)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-ouc">
+      <div class="card-head" style="color:var(--col-outcome)">Organisational Trust</div>
+      <div class="card-body">Trust in pay fairness increases. Information asymmetry removed. Comparison anxiety falls. Voluntary quit intention declines as employees perceive equitable treatment.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Clark &amp; Oswald (1996)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Clark<br>(1996)<br>C&amp;PT<br>(2023)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-imp">
+      <div class="card-head" style="color:var(--col-impact)">★ Human Capital — WELLBY</div>
+      <div class="card-body">Reduced comparison anxiety → ONS wellbeing improvement.</div>
+      <div><span class="tag tag-mon">★ Monetised</span></div>
+    </div>
+    <div class="card stripe-imp" style="margin-top:0">
+      <div class="card-head" style="color:var(--col-impact); font-size:10.5px">★ D2 Turnover Pathway (3pp)</div>
+      <div class="card-body">Information transparency → trust → reduced voluntary quits. <strong>3pp reduction</strong> — primary causal estimate (Cullen &amp; Perez-Truglia, 2023).</div>
+      <div>
+        <span class="tag tag-mon">★ Monetised</span>
+        <span class="tag tag-turn" style="margin-left:4px">D2-specific</span>
+      </div>
+    </div>
+    <div class="card" style="background:#f9fafb; border:1px solid #e5e7eb; margin-top:0">
+      <div class="card-head" style="color:#9ca3af; font-size:10.5px">— Job Satisfaction</div>
+      <div class="card-body" style="color:#9ca3af; font-size:10px">Intermediate outcome only. No validated £/unit metric at firm level — cannot apply WELLBY conversion.</div>
+      <div><span class="tag tag-int">Intermediate only</span></div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-line" style="height:8px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-mth">
+      <div class="card-head" style="color:var(--col-method)">WELLBY + D2 Turnover</div>
+      <div class="formula">
+        <div class="f-label">WELLBY</div>
+        <span class="hl-green">1.5pp</span> × 204 × <span class="hl-purple">0.015</span> × £15.9k × 2.802 × 65%
+      </div>
+      <div class="formula" style="margin-top:6px">
+        <div class="f-label">D2 Turnover (3pp)</div>
+        255 × 18% × <span class="hl-green">3pp</span> × 33% avg_sal × 65%
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Cullen &amp; Perez-Truglia (2023)</div>
+    </div>
+  </div>
+
+  <div class="row-sep"></div>
+
+  <!-- ════════════════════ D3 ════════════════════ -->
+  <div>
+    <div class="card stripe-d3">
+      <div class="card-head"><span class="dbadge b-d3">D3</span>Inclusive Leadership &amp; Representation</div>
+      <div class="card-body">Female leadership pipeline; board representation targets; pay equity governance committee; board-signed charter; 50:50 shortlisting for senior roles.</div>
+      <div><span class="tag tag-pp">★ 2.0pp GPG reduction</span></div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Stojmenovska (2019); Timmermans et al. (2023)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Stojm.<br>(2019)<br>Timm.<br>(2023)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-out">
+      <div class="card-head" style="color:var(--col-output)">Female Share in Governance ↑</div>
+      <div class="card-body">Female share of managers and board increases. Pay equity governance committee established with formal mandate. Diversity targets set and monitored.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Stojmenovska (2019); Kostøl &amp; Svarstad (2025)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Stojm.<br>(2019)<br>K&amp;S<br>(2025)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-ouc">
+      <div class="card-head" style="color:var(--col-outcome)">Structural Pay Compression</div>
+      <div class="card-body">Female leaders push for structured pay reviews, diversity targets, equal pay mandates. Governance channel narrows GPG. Managerial discretion checked by oversight.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Cullen &amp; Perez-Truglia (2023); CIPD (2023)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">C&amp;PT<br>(2023)<br>CIPD</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-imp">
+      <div class="card-head" style="color:var(--col-impact)">★ Human Capital — WELLBY</div>
+      <div class="card-body">Fairness perception improves via governance change. Comparison anxiety falls as GPG narrows.</div>
+      <div><span class="tag tag-mon">★ Monetised</span></div>
+    </div>
+    <div class="card" style="background:#fef2f2; border:1px solid #fecaca; margin-top:0">
+      <div class="card-head" style="color:#ef4444; font-size:10.5px">— Life Satisfaction</div>
+      <div class="card-body" style="color:#9ca3af; font-size:10px">Excluded — causal chain from firm-level wage equity to life satisfaction not validated at firm level. Too many confounders.</div>
+      <div><span class="tag tag-exc">Excluded</span></div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-line" style="height:8px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-mth">
+      <div class="card-head" style="color:var(--col-method)">WELLBY Framework</div>
+      <div class="formula">
+        <div class="f-label">Formula</div>
+        <span class="hl-green">2.0pp</span> × 204 × <span class="hl-purple">0.015</span> × £15.9k × 2.802 × 65%
+      </div>
+      <div style="margin-top:7px; font-size:9px; color:var(--ink-faint); font-style:italic">Life satisfaction excluded — causal chain to firm-level outcome not validated</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>DHSC (2021)</div>
+    </div>
+  </div>
+
+  <div class="row-sep"></div>
+
+  <!-- ════════════════════ D4 ════════════════════ -->
+  <div>
+    <div class="card stripe-d4">
+      <div class="card-head"><span class="dbadge b-d4">D4</span>Collective Bargaining &amp; Union Coverage</div>
+      <div class="card-body">Union/works council engagement; jointly agreed pay equity targets; collectively bargained pay scales; pay equity subcommittee; joint monitoring reports.</div>
+      <div>
+        <span class="tag tag-pp">★ 1.8pp GPG reduction</span>
+        <span class="tag tag-turn" style="margin-left:4px">★ Turnover pathway</span>
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Kostøl &amp; Svarstad (2025)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">K&amp;S<br>(2025)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-out">
+      <div class="card-head" style="color:var(--col-output)">Collectively Bargained Pay Scales</div>
+      <div class="card-body">Union reps invited into pay review. Joint targets agreed. Collectively bargained scales adopted — compressing intra-firm wage variance and reducing managerial pay discretion.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Kostøl &amp; Svarstad (2025)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">K&amp;S<br>(2025)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-ouc">
+      <div class="card-head" style="color:var(--col-outcome)">Wage Compression Fairness</div>
+      <div class="card-body">Managerial pay discretion reduced by collective agreements. Within-firm GPG falls. Job security perception improves — voluntary quit intention declines via structural channel.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Cullen &amp; Perez-Truglia (2023)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">C&amp;PT<br>(2023)<br>K&amp;S<br>(2025)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-imp">
+      <div class="card-head" style="color:var(--col-impact)">★ Human Capital — WELLBY</div>
+      <div class="card-body">Structural pay compression → reduced inequity anxiety → WELLBY uplift.</div>
+      <div><span class="tag tag-mon">★ Monetised</span></div>
+    </div>
+    <div class="card stripe-imp" style="margin-top:0">
+      <div class="card-head" style="color:var(--col-impact); font-size:10.5px">★ D4 Turnover Pathway (1.5pp)</div>
+      <div class="card-body">Wage compression → job security → reduced quits. <strong>1.5pp</strong> (50% of D2 rate — indirect causal chain via structural compression).</div>
+      <div>
+        <span class="tag tag-mon">★ Monetised</span>
+        <span class="tag tag-turn" style="margin-left:4px">D4-specific</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-line" style="height:8px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-mth">
+      <div class="card-head" style="color:var(--col-method)">WELLBY + D4 Turnover</div>
+      <div class="formula">
+        <div class="f-label">WELLBY</div>
+        <span class="hl-green">1.8pp</span> × 204 × <span class="hl-purple">0.015</span> × £15.9k × 2.802 × 65%
+      </div>
+      <div class="formula" style="margin-top:6px">
+        <div class="f-label">D4 Turnover (1.5pp)</div>
+        255 × 18% × <span class="hl-green">1.5pp</span> × 33% avg_sal × 65%
+      </div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Kostøl &amp; Svarstad (2025)</div>
+    </div>
+  </div>
+
+  <div class="row-sep"></div>
+
+  <!-- ════════════════════ D5 ════════════════════ -->
+  <div>
+    <div class="card stripe-d5">
+      <div class="card-head"><span class="dbadge b-d5">D5</span>Pay Disparity Awareness</div>
+      <div class="card-body">Structured pay bands; dedicated equal pay grievance procedure; employee pay equity training; anonymous disparity reporting; internal pay equity dashboard.</div>
+      <div><span class="tag tag-pp">★ 1.2pp GPG reduction</span></div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Card et al. (2016); Blau &amp; Kahn (2017)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Card<br>(2016)<br>Blau<br>(2017)</div>
+      <div class="arr-line" style="height:18px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-out">
+      <div class="card-head" style="color:var(--col-output)">Structured Pay Governance</div>
+      <div class="card-body">Formal pay bands constrain managerial discretion. Dedicated grievance process active. Employee awareness training delivered. Anonymous reporting channel established.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Blau &amp; Kahn (2017)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Blau<br>&amp; Kahn<br>(2017)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-ouc">
+      <div class="card-head" style="color:var(--col-outcome)">Inequity Perception Reduction</div>
+      <div class="card-body">Comparison anxiety declines — employees can now identify, challenge, and resolve pay gaps through formal channels. Unexplained GPG residual narrows.</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>Clark &amp; Oswald (1996); Blau &amp; Kahn (2017)</div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-cite">Clark<br>(1996)<br>Blau<br>(2017)</div>
+      <div class="arr-line" style="height:24px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-imp">
+      <div class="card-head" style="color:var(--col-impact)">★ Human Capital — WELLBY</div>
+      <div class="card-body">Reduced comparison anxiety — primary monetised pathway. ONS Personal Wellbeing anxiety dimension (0–10 scale).</div>
+      <div><span class="tag tag-mon">★ Monetised — primary pathway</span></div>
+    </div>
+    <div class="card" style="background:#f9fafb; border:1px solid #e5e7eb; margin-top:0">
+      <div class="card-head" style="color:#9ca3af; font-size:10.5px">— Job Satisfaction</div>
+      <div class="card-body" style="color:#9ca3af; font-size:10px">Intermediate outcome. Not directly monetisable — no validated £/unit job satisfaction metric at firm level. Cannot apply 0.015 WELLBY conversion.</div>
+      <div><span class="tag tag-int">Intermediate only</span></div>
+    </div>
+  </div>
+
+  <div class="arr">
+    <div class="arr-group">
+      <div class="arr-line" style="height:8px"></div>
+      <div class="arr-head"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card stripe-mth">
+      <div class="card-head" style="color:var(--col-method)">WELLBY Framework</div>
+      <div class="formula">
+        <div class="f-label">Formula</div>
+        <span class="hl-green">1.2pp</span> × 204 × <span class="hl-purple">0.015</span> × £15.9k × 2.802 × 65%
+      </div>
+      <div style="margin-top:7px; font-size:9px; color:var(--ink-faint); font-style:italic">Job satisfaction excluded — not ONS Personal Wellbeing measure; no £/unit metric</div>
+      <div class="card-cite"><span class="cite-icon">📖</span>DHSC Green Book (2021)</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ ASHE DIAGNOSTIC ════════════════════ -->
+  <div class="row-sep"></div>
+
+  <div>
+    <div class="card diag-card stripe-dia">
+      <div class="card-head" style="color:#0284c7">ASHE Structural Diagnostic</div>
+      <div class="card-body">ONS ASHE 2024 Table 14 national male medians by SOC group used as wage adequacy benchmark. Identifies structural under-positioning — separate from SROI calculation.</div>
+      <div><span class="tag tag-dia">Diagnostic only</span></div>
+      <div class="card-cite"><span class="cite-icon">📖</span>ONS ASHE 2024, Table 14</div>
+    </div>
+  </div>
+
+  <div class="arr"></div>
+
+  <div>
+    <div class="card diag-card stripe-dia">
+      <div class="card-head" style="color:#0284c7">ASHE Benchmark Output</div>
+      <div class="card-body">All 255 female employees in illustrative firm earn below ASHE national male median in their SOC group. <strong>Aggregate structural deficit: £997,500 p.a.</strong></div>
+      <div><span class="tag tag-dia">Diagnostic — not in SROI</span></div>
+      <div class="card-cite"><span class="cite-icon">📖</span>ONS ASHE 2024, Table 14</div>
+    </div>
+  </div>
+
+  <div class="arr"></div>
+
+  <div>
+    <div class="card diag-card stripe-dia">
+      <div class="card-head" style="color:#0284c7">Structural Context</div>
+      <div class="card-body">Provides credible baseline for board-level pay equity target-setting. Scale of structural inequality the interventions must address over time.</div>
+      <div><span class="tag tag-dia">Not monetised in SROI</span></div>
+    </div>
+  </div>
+
+  <div class="arr"></div>
+  <div></div>
+  <div class="arr"></div>
+
+  <div>
+    <div class="card diag-card stripe-dia">
+      <div class="card-head" style="color:#0284c7">ONS ASHE Benchmark</div>
+      <div class="formula">
+        <div class="f-label">Method</div>
+        Gap/employee × female headcount<br>per SOC group (9 groups)
+      </div>
+      <div style="margin-top:7px; font-size:9.5px; color:var(--ink-mid)">Used by GEO, ONS &amp; EHRC — policy-credible; internally consistent with GPG data source</div>
+    </div>
+  </div>
+
+</div><!-- /pathway -->
+
+<!-- ── LEGEND ─────────────────────────────────────────────────────────────── -->
+<div class="legend-wrap">
+  <div class="legend-section">
+    <div class="legend-title">Drivers</div>
+    <div class="legend-item"><div class="legend-stripe" style="background:var(--d1)"></div>D1 Pay Audits</div>
+    <div class="legend-item"><div class="legend-stripe" style="background:var(--d2)"></div>D2 Transparency</div>
+    <div class="legend-item"><div class="legend-stripe" style="background:var(--d3)"></div>D3 Inclusive Leadership</div>
+    <div class="legend-item"><div class="legend-stripe" style="background:var(--d4)"></div>D4 Collective Bargaining</div>
+    <div class="legend-item"><div class="legend-stripe" style="background:var(--d5)"></div>D5 Pay Disparity Awareness</div>
+  </div>
+  <div class="legend-section">
+    <div class="legend-title">Columns</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#e8f0f9;border-color:#b0c8e8"></div>Driver (company initiative)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#e3f2fd;border-color:#90caf9"></div>Output (what is produced)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#e0f2f1;border-color:#80cbc4"></div>Outcome (change experienced)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#e8f5e9;border-color:#a5d6a7"></div>Impact (monetised social value)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#ede7f6;border-color:#ce93d8"></div>Valuation method</div>
+  </div>
+  <div class="legend-section">
+    <div class="legend-title">Status Tags</div>
+    <div class="legend-item"><span class="tag tag-mon">★ Monetised</span> &nbsp;Included in SROI calculation</div>
+    <div class="legend-item"><span class="tag tag-turn">D2-specific</span> &nbsp;Driver-differentiated turnover pathway</div>
+    <div class="legend-item"><span class="tag tag-int">Intermediate</span> &nbsp;Recognised but not monetised</div>
+    <div class="legend-item"><span class="tag tag-exc">Excluded</span> &nbsp;Causal chain not validated at firm level</div>
+    <div class="legend-item"><span class="tag tag-dia">Diagnostic</span> &nbsp;ASHE benchmark — context only, not in SROI</div>
+  </div>
+  <div class="legend-section">
+    <div class="legend-title">Evidence</div>
+    <div class="legend-item" style="font-size:9.5px; color:var(--ink-mid); max-width:220px; line-height:1.6">📖 All causal arrows carry a named study citation. Evidence quality rated HIGH (natural experiment/causal) or MODERATE (observational).</div>
+  </div>
+</div>
+
+<!-- ── FOOTNOTE ───────────────────────────────────────────────────────────── -->
+<div class="footnote">
+  <strong>Cap:</strong> Combined GPG reduction (all 5 drivers active) = 9.0pp; <strong>8pp cap applied proportionally (×8/9)</strong> to avoid over-attribution where D1+D2 share overlapping information-asymmetry mechanisms. &nbsp;
+  <strong>WELLBY:</strong> 0.015 per pp applied to the <strong>ONS anxiety dimension specifically</strong> (0–10 scale) — not job satisfaction (no validated £/unit metric exists at firm level). Causal basis: Clark &amp; Oswald (1996); Blau &amp; Kahn (2017). Sensitivity-tested at 0.010–0.025. &nbsp;
+  <strong>Social Capital:</strong> D2 and D4 each activate an <strong>independent, mechanistically distinct turnover pathway</strong> — D2 via information transparency (3pp; Cullen &amp; Perez-Truglia, 2023) and D4 via wage compression (1.5pp; Kostøl &amp; Svarstad, 2025). &nbsp;
+  <strong>Adjustment:</strong> Net factor = 65% (deadweight 5% + attribution 15% + displacement 5% + drop-off 10%). 3.5% social discount rate; 3-year wellbeing horizon. HM Treasury Green Book (2022). All values in 2025 prices.
+</div>
+
+</body>
+</html>
